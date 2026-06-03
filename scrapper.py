@@ -115,23 +115,35 @@ def save_to_db(businesses):
     conn = get_db()
     cur = conn.cursor()
     saved = 0
+    skipped = 0
     for b in businesses:
         try:
             cur.execute("""
                 INSERT INTO businesses (name, category, city, pincode, phone, address, rating, source)
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT DO NOTHING
             """, (b["name"], b["category"], b["city"], b["pincode"],
                   b["phone"], b["address"], b["rating"], b["source"]))
-            saved += 1
+            if cur.rowcount > 0:
+                saved += 1
+            else:
+                skipped += 1
         except Exception as e:
             print(f"DB error: {e}")
     conn.commit()
     cur.close()
     conn.close()
-    print(f"💾 Saved {saved} records")
-
-cities = ["Chennai", "Mumbai", "Delhi", "Bangalore", "Hyderabad"]
-categories = ["restaurants", "hospitals", "hotels", "electricians", "plumbers"]
+    print(f"💾 Saved {saved} new records, skipped {skipped} duplicates")
+cities = [
+    "Chennai", "Mumbai", "Delhi", "Bangalore", "Hyderabad",
+    "Pune", "Kolkata", "Ahmedabad", "Jaipur", "Surat",
+    "Lucknow", "Kochi", "Coimbatore", "Madurai", "Chandigarh"
+]
+categories = [
+    "restaurants", "hospitals", "hotels", "electricians", "plumbers",
+    "gyms", "salons", "pharmacies", "schools", "dentists",
+    "lawyers", "architects", "caterers", "florists", "jewellers"
+]
 
 if __name__ == "__main__":
     print("🚀 Starting scraper...")
