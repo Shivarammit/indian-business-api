@@ -109,35 +109,64 @@ def scrape_google_maps(driver, city, category):
 
     return businesses
 
-def save_to_db(businesses):
+def save_to_db(businesses, retries=3):
     if not businesses:
         return
-    conn = get_db()
-    cur = conn.cursor()
-    saved = 0
-    skipped = 0
-    for b in businesses:
+    for attempt in range(retries):
         try:
-            cur.execute("""
-                INSERT INTO businesses (name, category, city, pincode, phone, address, rating, source)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
-                ON CONFLICT DO NOTHING
-            """, (b["name"], b["category"], b["city"], b["pincode"],
-                  b["phone"], b["address"], b["rating"], b["source"]))
-            if cur.rowcount > 0:
-                saved += 1
-            else:
-                skipped += 1
+            conn = get_db()
+            cur = conn.cursor()
+            saved = 0
+            skipped = 0
+            for b in businesses:
+                try:
+                    cur.execute("""
+                        INSERT INTO businesses (name, category, city, pincode, phone, address, rating, source)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                        ON CONFLICT (name, city, category) DO NOTHING
+                    """, (b["name"], b["category"], b["city"], b["pincode"],
+                          b["phone"], b["address"], b["rating"], b["source"]))
+                    if cur.rowcount > 0:
+                        saved += 1
+                    else:
+                        skipped += 1
+                except Exception as e:
+                    print(f"Row error: {e}")
+            conn.commit()
+            cur.close()
+            conn.close()
+            print(f"💾 Saved {saved} new, skipped {skipped} duplicates")
+            return
         except Exception as e:
-            print(f"DB error: {e}")
-    conn.commit()
-    cur.close()
-    conn.close()
-    print(f"💾 Saved {saved} new records, skipped {skipped} duplicates")
+            print(f"⚠️ DB connection failed (attempt {attempt+1}/{retries}): {e}")
+            time.sleep(5)
+    print("❌ Failed to save after 3 attempts, skipping batch")
 cities = [
+    # Original 15
     "Chennai", "Mumbai", "Delhi", "Bangalore", "Hyderabad",
     "Pune", "Kolkata", "Ahmedabad", "Jaipur", "Surat",
-    "Lucknow", "Kochi", "Coimbatore", "Madurai", "Chandigarh"
+    "Lucknow", "Kochi", "Coimbatore", "Madurai", "Chandigarh",
+
+    # Metro & Tier 1
+    "Nagpur", "Indore", "Bhopal", "Patna", "Vadodara",
+    "Agra", "Nashik", "Faridabad", "Meerut", "Rajkot",
+
+    # Tier 2 South
+    "Visakhapatnam", "Vijayawada", "Mysuru", "Mangalore",
+    "Thiruvananthapuram", "Kozhikode", "Tiruchirappalli",
+    "Salem", "Tirunelveli", "Vellore",
+
+    # Tier 2 North
+    "Varanasi", "Allahabad", "Kanpur", "Ghaziabad", "Noida",
+    "Amritsar", "Ludhiana", "Jodhpur", "Udaipur", "Ajmer",
+
+    # Tier 2 East
+    "Bhubaneswar", "Cuttack", "Guwahati", "Ranchi",
+    "Jamshedpur", "Dhanbad",
+
+    # Tier 2 West
+    "Aurangabad", "Solapur", "Kolhapur", "Thane",
+    "Navi Mumbai", "Srinagar"
 ]
 categories = [
     "restaurants", "hospitals", "hotels", "electricians", "plumbers",
