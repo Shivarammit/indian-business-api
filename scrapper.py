@@ -143,23 +143,23 @@ def save_to_db(businesses, retries=3):
     print("❌ Failed to save after 3 attempts, skipping batch")
 cities = [
     # # Original 15
-    # "Chennai", "Mumbai", "Delhi", "Bangalore", "Hyderabad",
-    # "Pune", "Kolkata", "Ahmedabad", "Jaipur", "Surat",
-    # "Lucknow", "Kochi", "Coimbatore", "Madurai", "Chandigarh",
+    "Chennai", "Mumbai", "Delhi", "Bangalore", "Hyderabad",
+    "Pune", "Kolkata", "Ahmedabad", "Jaipur", "Surat",
+    "Lucknow", "Kochi", "Coimbatore", "Madurai", "Chandigarh",
 
-    # # Metro & Tier 1
-    # "Nagpur", "Indore", "Bhopal", 
-    # "Patna", "Vadodara",
-    # "Agra", "Nashik", "Faridabad", "Meerut", "Rajkot",
+    # Metro & Tier 1
+    "Nagpur", "Indore", "Bhopal", 
+    "Patna", "Vadodara",
+    "Agra", "Nashik", "Faridabad", "Meerut", "Rajkot",
 
-    # # Tier 2 South
-    # "Visakhapatnam", "Vijayawada", "Mysuru", "Mangalore",
-    # "Thiruvananthapuram", "Kozhikode", "Tiruchirappalli",
-    # "Salem", "Tirunelveli", "Vellore",
+    # Tier 2 South
+    "Visakhapatnam", "Vijayawada", "Mysuru", "Mangalore",
+    "Thiruvananthapuram", "Kozhikode", "Tiruchirappalli",
+    "Salem", "Tirunelveli", "Vellore",
 
-    # # Tier 2 North
-    # "Varanasi", "Allahabad", "Kanpur", "Ghaziabad", "Noida",
-    # "Amritsar", "Ludhiana", 
+    # Tier 2 North
+    "Varanasi", "Allahabad", "Kanpur", "Ghaziabad", "Noida",
+    "Amritsar", "Ludhiana", 
     "Jodhpur", "Udaipur", "Ajmer",
 
     # Tier 2 East
